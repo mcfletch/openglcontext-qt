@@ -15,7 +15,7 @@ import sys
 
 import numpy as np
 import pytest
-from OpenGL import _dispatch, contextdata
+from OpenGL import contextdata, dispatch
 from OpenGLContext import windowsystem
 from OpenGLContext.capture import read_back_buffer
 from OpenGLContext.scenegraph import basenodes
@@ -131,7 +131,7 @@ def test_pyopengl_is_told_the_context_by_its_platform_handle(context_factory, mo
     """What PyOpenGL's dispatch keys on is the handle, not the engine's key."""
     context = context_factory(profile='core')
     told = []
-    monkeypatch.setattr(_dispatch, 'make_current', told.append)
+    monkeypatch.setattr(dispatch, 'make_current', told.append)
     context.setCurrent()
     assert told == [contextdata.getContext()]
 
