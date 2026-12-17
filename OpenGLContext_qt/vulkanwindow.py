@@ -151,6 +151,31 @@ class QtVulkanWindowSystem(PresentedTargets, QtWindowSystem):
         if window is not None:
             window.destroy()
 
+    def container(self, parent: Any = None) -> Any:
+        """Wrap the window in a QWidget for a layout, with the swapchain made again once the container shows it.
+
+        Placing a window in a container changes what the window's surface is to the platform (a Wayland
+        ``wl_surface`` becomes a subsurface, an X window gets a new parent), and a swapchain made before
+        that does not survive it.
+        """
+        self.closePresenter()
+        return super().container(parent)
+
+    def onPlatformSurface(self, kind: Any) -> None:
+        """Give the swapchain up before the native window goes; :meth:`onExpose` makes one on the new window.
+
+        Qt makes the native window again when the window is given a new parent, and the surface was made from
+        the old one's handles.
+        """
+        if kind == QtGui.QPlatformSurfaceEvent.SurfaceEventType.SurfaceAboutToBeDestroyed:
+            self.closePresenter()
+
+    def ensurePresenter(self) -> None:
+        """Make the swapchain on the window's current native window where there is none."""
+        if self.presenter is None and self.device is not None and self.window is not None and self.window.isExposed():
+            self.bindDevice()
+            self.context.triggerRedraw(1)
+
     def closePresenter(self) -> None:
         presenter, self.presenter = self.presenter, None
         if presenter is not None:
@@ -167,6 +192,7 @@ class QtVulkanWindowSystem(PresentedTargets, QtWindowSystem):
         window = self.window
         if not self.engineReady or window is None or not window.isExposed():
             return
+        self.ensurePresenter()
         context = self.context
         if not context.initialised:
             context.completeInit()

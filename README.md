@@ -121,7 +121,13 @@ The surface is made from the window's native handles: `winId()` and
 `wayland`, and `winId()` (the `HWND`) under `windows`. Other platform plugins
 make no Vulkan surface, and opening a window on one raises `RuntimeError`
 naming it. A window's size is in physical pixels, as for the GL window, and
-follows the extent the platform grants the swapchain.
+follows the extent the platform grants the swapchain: resizing the window, or
+the widget it is placed in, resizes the swapchain and the frame.
+
+A window placed in a layout with `container()` changes its native window, and
+the swapchain made from the old one is closed when Qt reports that the surface
+is about to be destroyed (`QPlatformSurfaceEvent`). A new swapchain is made
+once the window is exposed on the new native window.
 
 Needs a Vulkan 1.3 loader and driver and the engine's Vulkan backend
 (`OpenGL.vk` from PyOpenGL); `OPENGLCONTEXT_VULKAN_ADAPTER` names the device.

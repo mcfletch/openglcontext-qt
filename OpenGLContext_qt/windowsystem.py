@@ -223,6 +223,16 @@ class QtWindow(QtGui.QWindow):
         super().__init__(parent)
         self.system = system
 
+    def event(self, event: Any) -> bool:
+        """Tell the window system when the platform's window under this one is made or about to go.
+
+        Qt makes the native window again when a window is placed in a container or moved to a new parent,
+        and a window system holding handles of the native window (a Vulkan surface) makes its own again.
+        """
+        if event.type() == QtCore.QEvent.Type.PlatformSurface:
+            self.system.onPlatformSurface(event.surfaceEventType())
+        return bool(super().event(event))
+
     def exposeEvent(self, event: Any) -> None:  # noqa: ARG002 QWindow's virtual
         self.system.onExpose()
 
@@ -802,6 +812,13 @@ class QtWindowSystem(WindowSystem):
                 or not self.context.initialised):
             return
         self.context.OnResize(*self.drawableSize())
+
+    def onPlatformSurface(self, kind: Any) -> None:
+        """The platform's window under the QWindow was made, or is about to be destroyed
+
+        ``kind`` is a ``QPlatformSurfaceEvent.SurfaceEventType``.  A GL context follows the QWindow across
+        this on its own; a window system that holds the native window's handles overrides it.
+        """
 
     def onClose(self) -> None:
         """Treat closing the window as quitting"""
