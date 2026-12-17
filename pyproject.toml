@@ -55,6 +55,7 @@ dev = ["pytest", "pytest-cov", "pytest-timeout", "ruff", "mypy", "tomli; python_
 # without importing any of them: `windowsystem='qt'` resolves through it.
 [project.entry-points."openglcontext.windowsystems"]
 qt = "OpenGLContext_qt.windowsystem:QtWindowSystem"
+vulkan-qt = "OpenGLContext_qt.vulkanwindow:QtVulkanWindowSystem"
 
 [project.urls]
 Homepage = "http://pyopengl.sourceforge.net/context/"

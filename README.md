@@ -107,6 +107,25 @@ that did not create the application it returns instead of ending the process.
 Once it has, the context can be dropped like any other object; opening and
 closing views for the life of a session is a supported thing to do.
 
+## Vulkan
+
+`QtContext(api='vulkan')` (or `Context(api='vulkan', windowsystem='qt')`) opens the
+`vulkan-qt` window system: the same `QWindow`, events, pointer handling and
+container as above, with the Vulkan surface type and no `QOpenGLContext`. The
+frames are drawn on a Vulkan device and presented to a swapchain on the window.
+`windowsystem.readFrame()` reads the colour target back.
+
+The surface is made from the window's native handles: `winId()` and
+`QX11Application.display()` under the `xcb` platform plugin, `winId()` (the
+`wl_surface`, Qt 6.9 and later) and `QWaylandApplication.display()` under
+`wayland`, and `winId()` (the `HWND`) under `windows`. Other platform plugins
+make no Vulkan surface, and opening a window on one raises `RuntimeError`
+naming it. A window's size is in physical pixels, as for the GL window, and
+follows the extent the platform grants the swapchain.
+
+Needs a Vulkan 1.3 loader and driver and the engine's Vulkan backend
+(`OpenGL.vk` from PyOpenGL); `OPENGLCONTEXT_VULKAN_ADAPTER` names the device.
+
 ## How it works
 
 ### A `QWindow`, not a `QOpenGLWidget`
