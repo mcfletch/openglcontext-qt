@@ -17,10 +17,18 @@ import time
 import pytest
 from PySide6 import QtCore, QtGui
 
+from OpenGLContext import renderoptions
 from OpenGLContext.context import Context
 from OpenGLContext.windowsystem.base import WindowSystem
 
 from OpenGLContext_qt.windowsystem import QtWindowSystem
+
+
+@pytest.fixture(autouse=True)
+def desktop_gl_api(monkeypatch):
+    """These tests read a GL window, so the context is desktop GL's."""
+    monkeypatch.setenv('OPENGLCONTEXT_API', 'gl')
+    renderoptions.reset_env_cache()
 
 
 class TestTheContractIsMet:

@@ -16,6 +16,7 @@ import sys
 import numpy as np
 import pytest
 from OpenGL import contextdata, dispatch
+from OpenGLContext import renderoptions
 from OpenGLContext import windowsystem
 from OpenGLContext.capture import read_back_buffer
 from OpenGLContext.scenegraph import basenodes
@@ -23,6 +24,13 @@ from OpenGLContext.testingcontext import getInteractive
 from PySide6 import QtCore, QtGui
 
 from OpenGLContext_qt import qtcontext
+
+
+@pytest.fixture(autouse=True)
+def desktop_gl_api(monkeypatch):
+    """These tests read a GL window, so the context is desktop GL's."""
+    monkeypatch.setenv('OPENGLCONTEXT_API', 'gl')
+    renderoptions.reset_env_cache()
 
 Format = QtGui.QSurfaceFormat
 
