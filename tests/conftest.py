@@ -12,6 +12,7 @@ cannot start a GUI application here at all.
 """
 
 import pathlib
+import sys
 
 import pytest
 from PySide6 import QtGui
@@ -19,6 +20,11 @@ from PySide6 import QtGui
 import OpenGLContext_qt
 from OpenGLContext_qt.available import gui_unavailable
 from OpenGLContext_qt.qtcontext import QtInteractiveContext
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 #: This checkout's project file, which declares the entry points.
@@ -28,11 +34,9 @@ PYPROJECT = pathlib.Path(__file__).resolve().parent.parent / 'pyproject.toml'
 def declaredEntryPoints():
     """The ``[project]`` table of ``pyproject.toml``, and its entry points by group
 
-    ``tomllib`` is imported here rather than with the module: it is Python
-    3.11's, and the rest of the suite runs on 3.10.
+    ``tomllib`` is Python 3.11's; on 3.10 it is ``tomli``, from the ``dev``
+    extra.
     """
-    import tomllib  # noqa: PLC0415 Python 3.11 and later, and only these tests read TOML
-
     with PYPROJECT.open('rb') as stream:
         project = tomllib.load(stream)['project']
     return project, project.get('entry-points', {})
